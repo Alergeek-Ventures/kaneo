@@ -1,4 +1,5 @@
 import { APIError, getSessionFromCtx } from "better-auth/api";
+import { isAppKey } from "../app/app-key-prefix";
 import { apiKeyDenialHeaders } from "./rate-limit-headers";
 import { type PermissionMap, satisfies } from "./role-permissions";
 import { verifyApiKey } from "./verify-api-key";
@@ -48,6 +49,19 @@ const organizationScopes: Record<string, PermissionMap> = {
   "list-user-invitations": { workspace: ["manage_settings"] },
 };
 
+// Apps read their workspaces here. Creating workspaces, inviting people or
+// joining on their own would let an app reach past what it was installed for.
+const appOperations = new Set([
+  "list",
+  "get-full-organization",
+  "list-members",
+  "get-active-member",
+  "get-active-member-role",
+  "has-permission",
+  "list-roles",
+  "get-role",
+]);
+
 type VerifiedKey = Extract<
   Awaited<ReturnType<typeof verifyApiKey>>,
   { status: "valid" }
@@ -78,6 +92,12 @@ export async function assertNativeAuthApiKeyAllowed(ctx: AuthContext) {
     throw new APIError("FORBIDDEN", {
       code: "SESSION_REQUIRED",
       message: "A user session is required",
+    });
+  }
+  if (operation && isAppKey(credential) && !appOperations.has(operation)) {
+    throw new APIError("FORBIDDEN", {
+      code: "APP_NOT_ALLOWED",
+      message: "Apps cannot use this endpoint",
     });
   }
   const verified = await verifyApiKey(credential, { consume: false });

@@ -163,7 +163,8 @@
 				"apply": "Apply link",
 				"remove": "Remove link"
 			}
-		}
+		},
+		"app": "App"
 	},
 	"auth": {
 		"signIn": {
@@ -2878,6 +2879,70 @@
 				"response": "Invalid response"
 			},
 			"save": "Save"
+		},
+		"workspaceApps": {
+			"title": "Apps",
+			"subtitle": "Give tools and AI agents their own identity in this workspace.",
+			"newApp": "New app",
+			"public": "Public",
+			"private": "Private",
+			"publisher": "By {{name}}",
+			"deliveryFailed": "Last event failed",
+			"installed": "{{name}} installed",
+			"installedTitle": "Installed",
+			"installedDescription": "These apps work here as members. Change their role and projects in Members.",
+			"availableTitle": "Available",
+			"availableDescription": "Install an app to give it access to this workspace.",
+			"emptyTitle": "No apps yet",
+			"emptyDescription": "Create an app for a bot or an integration that should work under its own name.",
+			"loadError": "Could not load apps. Refresh the page to try again.",
+			"actionError": "Could not update the app",
+			"form": {
+				"createTitle": "New app",
+				"editTitle": "Edit {{name}}",
+				"description": "The app gets its own key and signs everything it does with its own name.",
+				"name": "Name",
+				"about": "Description",
+				"webhookUrl": "Webhook URL",
+				"webhookHint": "Kaneo sends a signed event here when someone mentions the app, assigns it a task, or comments on its task. Leave empty to turn events off.",
+				"public": "Public",
+				"publicHint": "Any workspace on this Kaneo can install it. Making it private later keeps existing installs.",
+				"uploadAvatar": "Upload picture",
+				"removeAvatar": "Remove picture",
+				"create": "Create app",
+				"save": "Save"
+			},
+			"install": {
+				"title": "Install {{name}}",
+				"description": "Published by {{publisher}}. The app can read and change whatever the role allows in the projects you choose.",
+				"confirm": "Install",
+				"projects": "Choose which projects the app can see."
+			},
+			"credentials": {
+				"title": "Copy the secrets for {{name}}",
+				"description": "You won't see them again after you close this.",
+				"key": "API key",
+				"webhookSecret": "Webhook signing secret",
+				"done": "I've saved them"
+			},
+			"actions": {
+				"label": "Actions for {{name}}",
+				"edit": "Edit",
+				"rotateKey": "New API key",
+				"rotateSecret": "New signing secret",
+				"uninstall": "Uninstall",
+				"delete": "Delete app"
+			},
+			"confirm": {
+				"rotateKeyTitle": "Create a new key for {{name}}?",
+				"rotateKeyDescription": "The current key stops working at once in every workspace.",
+				"rotateSecretTitle": "Create a new signing secret for {{name}}?",
+				"rotateSecretDescription": "New events are signed with the new secret at once.",
+				"uninstallTitle": "Uninstall {{name}}?",
+				"uninstallDescription": "The app loses access to this workspace. Its comments and assigned tasks stay.",
+				"deleteTitle": "Delete {{name}}?",
+				"deleteDescription": "Its key stops working and it is removed from every workspace. What it wrote stays. This can't be undone."
+			}
 		}
 	},
 	"navigation": {

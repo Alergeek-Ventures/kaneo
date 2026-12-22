@@ -19,6 +19,7 @@ type Props = {
   disabled?: boolean;
   allowAll?: boolean;
   error?: string;
+  description?: string;
 };
 
 function ProjectAccessFields({
@@ -29,6 +30,7 @@ function ProjectAccessFields({
   disabled = false,
   allowAll = true,
   error,
+  description,
 }: Props) {
   const { t } = useTranslation();
 
@@ -54,7 +56,7 @@ function ProjectAccessFields({
             {t("team:projectAccess.label")}
           </FieldsetLegend>
           <p className="text-muted-foreground text-xs">
-            {t("team:projectAccess.description")}
+            {description ?? t("team:projectAccess.description")}
           </p>
         </div>
         <Label className="items-start gap-3">

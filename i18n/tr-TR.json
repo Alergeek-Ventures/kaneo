@@ -163,7 +163,8 @@
 				"apply": "Bağlantıyı uygula",
 				"remove": "Bağlantıyı kaldır"
 			}
-		}
+		},
+		"app": "App"
 	},
 	"auth": {
 		"signIn": {
@@ -2878,6 +2879,70 @@
 			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
 			"webhookUrl": "Webhook URL",
 			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
+		"workspaceApps": {
+			"actionError": "Could not update the app",
+			"actions": {
+				"delete": "Delete app",
+				"edit": "Edit",
+				"label": "Actions for {{name}}",
+				"rotateKey": "New API key",
+				"rotateSecret": "New signing secret",
+				"uninstall": "Uninstall"
+			},
+			"availableDescription": "Install an app to give it access to this workspace.",
+			"availableTitle": "Available",
+			"confirm": {
+				"deleteDescription": "Its key stops working and it is removed from every workspace. What it wrote stays. This can't be undone.",
+				"deleteTitle": "Delete {{name}}?",
+				"rotateKeyDescription": "The current key stops working at once in every workspace.",
+				"rotateKeyTitle": "Create a new key for {{name}}?",
+				"rotateSecretDescription": "New events are signed with the new secret at once.",
+				"rotateSecretTitle": "Create a new signing secret for {{name}}?",
+				"uninstallDescription": "The app loses access to this workspace. Its comments and assigned tasks stay.",
+				"uninstallTitle": "Uninstall {{name}}?"
+			},
+			"credentials": {
+				"description": "You won't see them again after you close this.",
+				"done": "I've saved them",
+				"key": "API key",
+				"title": "Copy the secrets for {{name}}",
+				"webhookSecret": "Webhook signing secret"
+			},
+			"deliveryFailed": "Last event failed",
+			"emptyDescription": "Create an app for a bot or an integration that should work under its own name.",
+			"emptyTitle": "No apps yet",
+			"form": {
+				"about": "Description",
+				"create": "Create app",
+				"createTitle": "New app",
+				"description": "The app gets its own key and signs everything it does with its own name.",
+				"editTitle": "Edit {{name}}",
+				"name": "Name",
+				"public": "Public",
+				"publicHint": "Any workspace on this Kaneo can install it. Making it private later keeps existing installs.",
+				"removeAvatar": "Remove picture",
+				"save": "Save",
+				"uploadAvatar": "Upload picture",
+				"webhookHint": "Kaneo sends a signed event here when someone mentions the app, assigns it a task, or comments on its task. Leave empty to turn events off.",
+				"webhookUrl": "Webhook URL"
+			},
+			"install": {
+				"confirm": "Install",
+				"description": "Published by {{publisher}}. The app can read and change whatever the role allows in the projects you choose.",
+				"title": "Install {{name}}",
+				"projects": "Choose which projects the app can see."
+			},
+			"installed": "{{name}} installed",
+			"installedDescription": "These apps work here as members. Change their role and projects in Members.",
+			"installedTitle": "Installed",
+			"loadError": "Could not load apps. Refresh the page to try again.",
+			"newApp": "New app",
+			"private": "Private",
+			"public": "Public",
+			"publisher": "By {{name}}",
+			"subtitle": "Give tools and AI agents their own identity in this workspace.",
+			"title": "Apps"
 		}
 	},
 	"navigation": {

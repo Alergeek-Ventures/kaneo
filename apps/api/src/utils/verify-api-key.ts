@@ -4,7 +4,7 @@ import db, { schema } from "../database";
 import { evaluateApiKeyUsage } from "./api-key-usage";
 import { notBannedCondition } from "./user-ban";
 
-async function hashApiKey(key: string): Promise<string> {
+export async function hashApiKey(key: string): Promise<string> {
   const hash = createHash("sha256").update(key).digest();
   return hash
     .toString("base64")
@@ -56,6 +56,16 @@ function activeApiKey(hashedKey: string) {
               sql`coalesce(${schema.apikeyTable.referenceId}, ${schema.apikeyTable.userId})`,
             ),
             notBannedCondition(),
+            // A key never outlives its app, whatever removed the app.
+            or(
+              eq(schema.userTable.isApp, false),
+              exists(
+                db
+                  .select({ id: schema.appTable.id })
+                  .from(schema.appTable)
+                  .where(eq(schema.appTable.userId, schema.userTable.id)),
+              ),
+            ),
           ),
         ),
     ),

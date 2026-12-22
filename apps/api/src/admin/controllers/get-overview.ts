@@ -50,7 +50,8 @@ export default async function getOverview() {
             Number,
           ),
       })
-      .from(user),
+      .from(user)
+      .where(eq(user.isApp, false)),
     db
       .select({
         total: count(),
@@ -69,6 +70,7 @@ export default async function getOverview() {
         createdAt: user.createdAt,
       })
       .from(user)
+      .where(eq(user.isApp, false))
       .orderBy(desc(user.createdAt), desc(user.id))
       .limit(5),
     db

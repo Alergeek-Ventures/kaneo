@@ -13,6 +13,7 @@ import { GithubIcon } from "@/components/icons/github-icon";
 import { GitlabIcon } from "@/components/icons/gitlab-icon";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AppBadge } from "@/components/common/app-badge";
 import { Button } from "@/components/ui/button";
 import {
   HoverCard,
@@ -29,6 +30,7 @@ import useDeleteComment from "@/hooks/mutations/comment/use-delete-comment";
 import useUpdateComment from "@/hooks/mutations/comment/use-update-comment";
 import { formatDateTime, formatRelativeTime } from "@/lib/format";
 import { getInitials } from "@/lib/get-initials";
+import { isAppAccount } from "@/lib/is-app-account";
 import { toast } from "@/lib/toast";
 
 const forges = {
@@ -80,6 +82,7 @@ export default function CommentCard({
   const queryClient = useQueryClient();
 
   const canEdit = currentUser?.id === user?.id;
+  const isApp = isAppAccount(user?.email);
   const forge = forgeOf(externalSource);
   const sourceName = forge
     ? forge.name
@@ -178,7 +181,7 @@ export default function CommentCard({
                   <p className="text-sm font-medium text-foreground leading-none">
                     {user?.name}
                   </p>
-                  {user?.email && (
+                  {user?.email && !isApp && (
                     <p className="mt-1 text-xs text-muted-foreground">
                       {user.email}
                     </p>
@@ -207,6 +210,7 @@ export default function CommentCard({
             </HoverCardContent>
           </HoverCard>
 
+          {isApp && <AppBadge />}
           {sourceName && (
             <span className="rounded border px-1.5 py-0.5 text-xs text-muted-foreground">
               {t("activity:comment.importedFrom", { source: sourceName })}

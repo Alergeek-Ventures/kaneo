@@ -1,0 +1,78 @@
+---
+title: Apps
+description: Give a bot, agent, or integration its own identity, key, and events in Kaneo.
+---
+
+An app works in Kaneo under its own name instead of borrowing a person's account. People can mention it, assign it tasks, and see what it did. An app has no email, password, or invitation, never signs in, and does not take a billing seat.
+
+## Create an app
+
+You need permission to manage workspace settings and members, and access to every project in the workspace: whoever holds an app's key can do everything the app can.
+
+1. Open **Settings → Workspace → Apps** and choose **New app**.
+2. Enter a name. Add a webhook URL if the app should react to mentions and assignments.
+3. Turn on **Public** if other workspaces on the same Kaneo should be able to install it.
+4. Copy the API key and the webhook signing secret. Each is shown only once.
+5. Install the app: choose its role and the projects it can access.
+
+The workspace that creates an app manages it: only that workspace can edit it, replace its key, or delete it.
+
+## Install and remove
+
+A public app appears under **Available** in every workspace. Installing makes it a member with the role and projects you choose; change both later in **Members**. An app cannot own a workspace.
+
+- **Uninstall** removes the app's access to one workspace.
+- Making an app private hides it from other workspaces. Those that already installed it keep it.
+- **Delete app** revokes its key and removes it everywhere. Its comments and activity stay.
+
+## Use the key
+
+Send the key as a bearer token to the [API](/api-reference/introduction):
+
+```bash
+curl https://kaneo.example.com/api/user/me \
+  -H "Authorization: Bearer kaneo_app_..."
+```
+
+The same header works on the hosted [MCP](/core/integrations/mcp) endpoint, `/api/mcp`, without a browser sign-in. One key covers every workspace that installed the app. It allows 600 requests per minute and does not expire. The key cannot create workspaces, invite people, or manage apps.
+
+## Receive events
+
+Kaneo sends a JSON POST to the webhook URL when someone else:
+
+| `event` | Happens when |
+| --- | --- |
+| `task.mentioned` | The app is mentioned in a comment or a task description |
+| `task.assigned` | A task is assigned to the app |
+| `task.commented` | Someone comments on a task assigned to the app without mentioning it |
+
+```json
+{
+  "id": "nge5jcfqsxmwrvw7k01wpr3l",
+  "event": "task.mentioned",
+  "createdAt": "2026-12-22T12:36:03.877Z",
+  "workspace": { "id": "...", "name": "Acme" },
+  "project": { "id": "...", "name": "Website", "slug": "WEB" },
+  "task": { "id": "...", "number": 1, "title": "Check the invoice", "url": "https://..." },
+  "actor": { "id": "...", "name": "Alex", "isApp": false },
+  "comment": { "id": "...", "content": "<kaneo-mention id=\"...\" label=\"Manfrod\"></kaneo-mention> can you look?" }
+}
+```
+
+`comment` is `null` for assignments and description mentions. `actor` can be `null`. Ignore events whose `actor.isApp` is `true` unless your app should talk to other apps; two apps that always answer each other never stop.
+
+The app only receives events about projects it can access.
+
+### Verify the signature
+
+| Header | Contents |
+| --- | --- |
+| `X-Kaneo-Timestamp` | Unix time in seconds when the request was signed |
+| `X-Kaneo-Signature` | `sha256=` and the hexadecimal HMAC-SHA256 of `{timestamp}.{raw body}` |
+| `X-Kaneo-Delivery` | The event ID, the same on every retry |
+
+Compute the signature over the raw body with the signing secret, compare it in constant time, and reject old timestamps. Use the delivery ID to skip an event you already handled.
+
+Answer with a 2xx status within 5 seconds and do longer work afterwards. Kaneo retries network errors, timeouts, and 408, 429, or 5xx answers twice within a few seconds. After that, the event stays in the app's notifications, which it can list through the API or MCP. The Apps page shows when the last event failed and why.
+
+The API needs `NOTIFICATION_SECRET_ENCRYPTION_KEY` to store the signing secret. Production webhooks must use HTTPS, and private addresses also need `KANEO_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS`; see [server settings](/core/installation/environment-variables#notifications).

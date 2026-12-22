@@ -33,6 +33,8 @@ function filters({ search, status, role, emailVerified }: ListUsersInput) {
   const active = notBannedCondition();
   const isAdmin = sql`coalesce(${instanceAdminRoleSql(userTable.role)}, false)`;
   return and(
+    // Workspaces manage apps, and a deleted app keeps its row as an author.
+    eq(userTable.isApp, false),
     term
       ? or(ilike(userTable.name, pattern), ilike(userTable.email, pattern))
       : undefined,

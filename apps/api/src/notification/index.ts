@@ -9,7 +9,10 @@ import {
   jsonResponse,
 } from "../openapi";
 import clearNotifications from "./controllers/clear-notifications";
-import createNotification from "./controllers/create-notification";
+import createNotification, {
+  dispatchNotification,
+  persistNotification,
+} from "./controllers/create-notification";
 import deleteNotification from "./controllers/delete-notification";
 import getNotifications from "./controllers/get-notifications";
 import markAllNotificationsAsRead from "./controllers/mark-all-notifications-as-read";
@@ -169,18 +172,17 @@ const notification = apiRouter()
       relatedEntityId,
       relatedEntityType,
     } = c.req.valid("json");
-    return c.json(
-      await createNotification({
-        userId: c.get("userId"),
-        title,
-        content: message,
-        type,
-        eventData,
-        resourceId: relatedEntityId,
-        resourceType: relatedEntityType,
-      }),
-      200,
-    );
+    const created = await persistNotification({
+      userId: c.get("userId"),
+      title,
+      content: message,
+      type,
+      eventData,
+      resourceId: relatedEntityId,
+      resourceType: relatedEntityType,
+    });
+    if (created) await dispatchNotification(created);
+    return c.json(created, 200);
   })
   .openapi(markAsReadRoute, async (c) =>
     c.json(
@@ -266,6 +268,7 @@ subscribeToEvent<{
       type: "task_created",
       eventData: {
         taskTitle: data.title,
+        actorId: data.currentUserId ?? null,
         projectId: data.projectId,
         workspaceId: project?.workspaceId ?? null,
       },
@@ -361,6 +364,7 @@ subscribeToEvent<{
       type: "task_assignee_changed",
       eventData: {
         taskTitle: data.title,
+        actorId: data.userId ?? null,
         projectId: task?.projectId ?? null,
         workspaceId: project?.workspaceId ?? null,
       },

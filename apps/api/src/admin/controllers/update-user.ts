@@ -1,4 +1,5 @@
 import { and, eq, ne, sql } from "drizzle-orm";
+import { isAppUser } from "../../app/is-app-user";
 import db from "../../database";
 import { userTable } from "../../database/schema";
 import { ApiError } from "../../errors/api-error";
@@ -54,6 +55,15 @@ async function updateUser(input: UpdateUserInput, audit: AdminAuditRequest) {
     const otherAdminRemains =
       role === undefined ? true : await hasOtherInstanceAdmin(tx);
     const target = await lockAdminTargetUser(userId, tx);
+    if (
+      (role !== undefined || input.email !== undefined) &&
+      (await isAppUser(userId, tx))
+    ) {
+      throw new ApiError(400, {
+        code: "APP_ACCOUNT",
+        message: "Apps cannot have an instance role or a login email.",
+      });
+    }
     const update: Partial<typeof userTable.$inferInsert> = {};
 
     if (input.name !== undefined && input.name !== target.name) {

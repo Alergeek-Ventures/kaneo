@@ -2,7 +2,8 @@ import { and, asc, count, eq, sql } from "drizzle-orm";
 import db, { schema } from "../database";
 import { instanceAdminRoleSql } from "./instance-admin-role";
 
-export const nonAnonymousUser = sql`${schema.userTable.isAnonymous} IS NOT TRUE`;
+// Apps never register, so they cannot stand in for the instance's first user.
+export const nonAnonymousUser = sql`(${schema.userTable.isAnonymous} IS NOT TRUE AND ${schema.userTable.isApp} IS NOT TRUE)`;
 
 export async function hasRegisteredUsers(): Promise<boolean> {
   const [row] = await db

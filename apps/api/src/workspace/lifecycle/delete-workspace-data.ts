@@ -1,5 +1,7 @@
 import { publishEvent } from "../../events";
 import { count, eq } from "drizzle-orm";
+import { announceRetiredApps } from "../../app/announce-retired-apps";
+import { retireWorkspaceApps } from "../../app/retire-workspace-apps";
 import db, { schema } from "../../database";
 import {
   findBillableWorkspaces,
@@ -23,61 +25,65 @@ export async function deleteWorkspaceData(
   workspaceId: string,
   audit?: AdminAuditRequest,
 ) {
-  const { audience, workspace } = await db.transaction(async (tx) => {
-    const workspace = await lockWorkspaceRow(tx, workspaceId);
+  const { audience, retiredApps, workspace } = await db.transaction(
+    async (tx) => {
+      const workspace = await lockWorkspaceRow(tx, workspaceId);
 
-    const billable = await findBillableWorkspaces([workspaceId], tx);
-    if (billable.length > 0) {
-      throw new ApiError(409, {
-        code: "WORKSPACE_HAS_ACTIVE_SUBSCRIPTION",
-        message: formatBillableWorkspacesMessage(
-          billable.map((entry) => entry.name),
-        ),
-      });
-    }
+      const billable = await findBillableWorkspaces([workspaceId], tx);
+      if (billable.length > 0) {
+        throw new ApiError(409, {
+          code: "WORKSPACE_HAS_ACTIVE_SUBSCRIPTION",
+          message: formatBillableWorkspacesMessage(
+            billable.map((entry) => entry.name),
+          ),
+        });
+      }
 
-    const audience = await listWorkspaceAudience(workspaceId, tx);
-    const objectKeys = await listWorkspaceObjectKeys(workspaceId, tx);
-    const [members] = await tx
-      .select({ value: count() })
-      .from(schema.workspaceUserTable)
-      .where(eq(schema.workspaceUserTable.workspaceId, workspaceId));
-    const [projects] = await tx
-      .select({ value: count() })
-      .from(schema.projectTable)
-      .where(eq(schema.projectTable.workspaceId, workspaceId));
+      const audience = await listWorkspaceAudience(workspaceId, tx);
+      const objectKeys = await listWorkspaceObjectKeys(workspaceId, tx);
+      const [members] = await tx
+        .select({ value: count() })
+        .from(schema.workspaceUserTable)
+        .where(eq(schema.workspaceUserTable.workspaceId, workspaceId));
+      const [projects] = await tx
+        .select({ value: count() })
+        .from(schema.projectTable)
+        .where(eq(schema.projectTable.workspaceId, workspaceId));
 
-    // Queued in the same transaction, so objects are removed only if the
-    // rows that reference them are.
-    await queueStorageCleanup(tx, objectKeys);
-    await tx
-      .update(schema.sessionTable)
-      .set({ activeOrganizationId: null, activeTeamId: null })
-      .where(eq(schema.sessionTable.activeOrganizationId, workspaceId));
-    await tx
-      .delete(schema.workspaceTable)
-      .where(eq(schema.workspaceTable.id, workspaceId));
-    if (audit)
-      await recordAdminAction(
-        {
-          ...audit,
-          action: "workspace.deleted",
-          targetType: "workspace",
-          targetId: workspace.id,
-          targetLabel: workspace.name,
-          metadata: {
-            slug: workspace.slug,
-            memberCount: members?.value ?? 0,
-            projectCount: projects?.value ?? 0,
-            wasArchived: workspace.archivedAt !== null,
+      // Queued in the same transaction, so objects are removed only if the
+      // rows that reference them are.
+      await queueStorageCleanup(tx, objectKeys);
+      await tx
+        .update(schema.sessionTable)
+        .set({ activeOrganizationId: null, activeTeamId: null })
+        .where(eq(schema.sessionTable.activeOrganizationId, workspaceId));
+      const retiredApps = await retireWorkspaceApps(tx, [workspaceId]);
+      await tx
+        .delete(schema.workspaceTable)
+        .where(eq(schema.workspaceTable.id, workspaceId));
+      if (audit)
+        await recordAdminAction(
+          {
+            ...audit,
+            action: "workspace.deleted",
+            targetType: "workspace",
+            targetId: workspace.id,
+            targetLabel: workspace.name,
+            metadata: {
+              slug: workspace.slug,
+              memberCount: members?.value ?? 0,
+              projectCount: projects?.value ?? 0,
+              wasArchived: workspace.archivedAt !== null,
+            },
           },
-        },
-        tx,
-      );
-    return { audience, workspace };
-  });
+          tx,
+        );
+      return { audience, retiredApps, workspace };
+    },
+  );
 
   await revokeWorkspaceAudience(audience, workspaceId);
+  await announceRetiredApps(retiredApps);
   await publishEvent("workspace.deleted", { workspaceId }).catch((error) => {
     console.error("Failed to publish workspace deleted event:", error);
   });

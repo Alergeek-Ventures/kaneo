@@ -16,6 +16,10 @@ export const workspaceCapabilities = {
   deleteLabels: { label: ["delete"] },
   manageWorkspace: { workspace: ["update", "manage_settings"] },
   manageSettings: { workspace: ["manage_settings"] },
+  // An app's key and webhook reach everything the app can, so controlling one
+  // takes the right to give out roles.
+  manageApps: { workspace: ["manage_settings"], member: ["update"] },
+  installApps: { workspace: ["manage_settings"], member: ["create", "update"] },
   deleteWorkspace: { workspace: ["delete"] },
   inviteUsers: { invitation: ["create"] },
   manageTeam: { member: ["update", "delete"] },

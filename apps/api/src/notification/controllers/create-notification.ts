@@ -2,6 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import db from "../../database";
 import { notificationTable } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { deliverAppEvent } from "../../app/deliver-app-event";
 import { trackEventWork } from "../../events/pending";
 import { deliverNotification } from "../../notification-preferences/delivery";
 
@@ -93,11 +94,22 @@ export async function dispatchNotification(
   });
 }
 
+/**
+ * Record something that happened and tell the recipient. Apps trust these as
+ * signed events, so never pass type or eventData from a request here.
+ */
 async function createNotification(
   data: Parameters<typeof persistNotification>[0],
 ) {
   const notification = await persistNotification(data);
-  if (notification) await dispatchNotification(notification);
+  if (!notification) return notification;
+  await dispatchNotification(notification);
+  void trackEventWork(deliverAppEvent(notification)).catch((error) => {
+    console.error("Failed to deliver app event", {
+      notificationId: notification.id,
+      error: safeOutboundError(error),
+    });
+  });
   return notification;
 }
 

@@ -26,6 +26,7 @@ import {
   MAX_LOGOUT_REQUEST_BYTES,
   noStore,
 } from "./backchannel-logout";
+import appRoutes from "./app";
 import billing from "./billing";
 import calendarFeed, { publicCalendarFeed } from "./calendar-feed";
 import column from "./column";
@@ -818,6 +819,7 @@ export function createApp() {
   const oauthApi = api.route("/oauth", oauth);
 
   const billingApi = api.route("/billing", billing);
+  const appApi = api.route("/app", appRoutes);
   const projectApi = api.route("/project", project);
   const calendarFeedApi = api.route("/calendar-feed", calendarFeed);
   const taskApi = api.route("/task", task);
@@ -994,6 +996,7 @@ export function createApp() {
     webSocketServer: nodeWs.wss,
     activityApi,
     billingApi,
+    appApi,
     columnApi,
     commentApi,
     configApi,
@@ -1136,6 +1139,7 @@ const {
   app,
   activityApi,
   billingApi,
+  appApi,
   columnApi,
   commentApi,
   configApi,
@@ -1184,6 +1188,7 @@ if (isMainModule) {
 
 export type AppType =
   | typeof billingApi
+  | typeof appApi
   | typeof configApi
   | typeof projectApi
   | typeof calendarFeedApi
