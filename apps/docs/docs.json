@@ -182,7 +182,7 @@
 					},
 					{
 						"group": "AI assistants",
-						"pages": ["core/integrations/mcp"]
+						"pages": ["core/integrations/mcp", "core/integrations/apps"]
 					}
 				]
 			},

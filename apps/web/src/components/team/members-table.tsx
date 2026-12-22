@@ -23,11 +23,13 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { formatDateMedium } from "@/lib/format";
 import { getInitials } from "@/lib/get-initials";
+import { isAppAccount } from "@/lib/is-app-account";
 import { toast } from "@/lib/toast";
 import type {
   WorkspaceUser,
   WorkspaceUserInvitation,
 } from "@/types/workspace-user";
+import { AppBadge } from "../common/app-badge";
 import { useAuth } from "../providers/auth-provider/hooks/use-auth";
 import {
   AlertDialog,
@@ -253,6 +255,7 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
         <TableBody>
           {sortedUsers.map((member) => {
             const isSelf = currentUser?.id === member.userId;
+            const isApp = isAppAccount(member.user.email);
             const showRoleSelect =
               canChangeRoles && !isSelf && member.role !== "owner";
             const access =
@@ -292,10 +295,13 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                             ({t("team:members.you", { defaultValue: "You" })})
                           </span>
                         ) : null}
+                        {isApp ? <AppBadge /> : null}
                       </div>
-                      <div className="truncate text-xs text-muted-foreground">
-                        {member.user.email}
-                      </div>
+                      {isApp ? null : (
+                        <div className="truncate text-xs text-muted-foreground">
+                          {member.user.email}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </TableCell>

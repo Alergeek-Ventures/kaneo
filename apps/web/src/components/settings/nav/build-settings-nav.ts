@@ -1,6 +1,7 @@
 import {
   Activity,
   Bell,
+  Blocks,
   Building2,
   Code,
   CreditCard,
@@ -199,6 +200,12 @@ export function buildSettingsNav({
           label: t("settings:workspaceLabels.title"),
           to: "/dashboard/settings/workspace/labels",
           icon: Tag,
+        },
+        {
+          id: "workspace-apps",
+          label: t("settings:workspaceApps.title"),
+          to: "/dashboard/settings/workspace/apps",
+          icon: Blocks,
         },
         ...(canImport
           ? [

@@ -1,6 +1,7 @@
 import { registerTools, type ToolRegistrar } from "@kaneo/mcp/tools";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { z } from "zod";
+import { isAppKey } from "../app/app-key-prefix";
 
 export type McpToolRegistrar = ToolRegistrar;
 
@@ -31,11 +32,13 @@ const DEFAULT_TIMEOUT_MS = 10_000;
 const ASSET_TIMEOUT_MS = 30_000;
 
 class ApiClient {
-  readonly usingApiKey = false;
+  readonly usingApiKey: boolean;
   constructor(
     readonly baseUrl: string,
     private token: string,
-  ) {}
+  ) {
+    this.usingApiKey = isAppKey(token);
+  }
 
   private async request(
     path: string,

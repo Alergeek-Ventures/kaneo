@@ -19,8 +19,20 @@ carries nothing of ours.
 | Patch | Upstream | Branch for upstream |
 | --- | --- | --- |
 | `feat(mcp): add get_asset tool` | issue #1945, earlier PR #1835 (closed) | `feat/mcp-get-asset` |
+| `feat: apps with their own identity, key, and signed events` | none yet | `feat/apps` |
 
 Drop a patch once an upstream release contains it.
+
+### Database migrations in a patch
+
+Drizzle skips every migration whose journal `when` is not later than the last
+one applied. A patch's migration therefore takes the previous `when` plus one,
+never today's date, and its SQL must be safe to run twice. When moving to a new
+release, renumber it to the end of upstream's journal the same way. If upstream
+releases a migration with the same or an earlier `when` (2.53.x may), apply that
+one by hand or give it a later `when` on our line.
+
+`0081_apps` on 2.53 uses `1795887239170`.
 
 ## Image
 

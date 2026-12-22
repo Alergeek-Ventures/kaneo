@@ -5,6 +5,10 @@ import {
   formatBillableWorkspacesMessage,
 } from "../../billing/controllers/find-billable-workspaces";
 import { syncWorkspaceSeats } from "../../billing/controllers/sync-seats";
+import { announceRetiredApps } from "../../app/announce-retired-apps";
+import { isAppUser } from "../../app/is-app-user";
+import { retireApps } from "../../app/retire-apps";
+import { retireWorkspaceApps } from "../../app/retire-workspace-apps";
 import db from "../../database";
 import { revokeWorkspaceConnections } from "../../ws";
 import {
@@ -50,7 +54,14 @@ async function collectMemberships(
       workspaceTable,
       eq(workspaceUserTable.workspaceId, workspaceTable.id),
     )
-    .where(inArray(workspaceUserTable.workspaceId, workspaceIds));
+    .innerJoin(userTable, eq(userTable.id, workspaceUserTable.userId))
+    // An app left behind cannot run a workspace or take over ownership.
+    .where(
+      and(
+        inArray(workspaceUserTable.workspaceId, workspaceIds),
+        eq(userTable.isApp, false),
+      ),
+    );
 
   return memberships.map((membership) => {
     const workspaceMembers = members.filter(
@@ -69,6 +80,17 @@ async function collectMemberships(
 }
 
 export async function deleteAccountData(userId: string, database: DbOrTx = db) {
+  if (await isAppUser(userId, database)) {
+    // The plan below counts people, so an app's removal could take a
+    // single-person workspace with it.
+    await announceRetiredApps(await retireApps(database, [userId]));
+    return {
+      blockedWorkspaceNames: [],
+      workspaceIdsToDelete: [],
+      workspaceIdsToLeave: [],
+    };
+  }
+
   const plan = planAccountDeletion(await collectMemberships(userId, database));
 
   if (plan.blockedWorkspaceNames.length > 0) {
@@ -100,9 +122,14 @@ export async function deleteAccountData(userId: string, database: DbOrTx = db) {
       userId,
       ...admins.map((admin) => admin.userId),
     ]);
+    const retiredApps = await retireWorkspaceApps(
+      database,
+      plan.workspaceIdsToDelete,
+    );
     await database
       .delete(workspaceTable)
       .where(inArray(workspaceTable.id, plan.workspaceIdsToDelete));
+    await announceRetiredApps(retiredApps);
     for (const workspaceId of plan.workspaceIdsToDelete) {
       await Promise.all(
         [...recipients].map((recipient) =>

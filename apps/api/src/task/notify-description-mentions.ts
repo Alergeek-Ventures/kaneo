@@ -57,6 +57,7 @@ export async function notifyDescriptionMentions({
           eventData: {
             taskTitle: task.title,
             mentionerName: member.name,
+            actorId: mentionerId ?? null,
             projectId: task.projectId,
             workspaceId: member.workspaceId,
           },

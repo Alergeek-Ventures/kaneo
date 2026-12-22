@@ -105,6 +105,8 @@ async function createComment(
         eventData: {
           taskTitle: task.title,
           mentionerName: user?.name ?? null,
+          actorId: userId,
+          commentId: activity.id,
           projectId: task.projectId,
           workspaceId: task.workspaceId,
         },
@@ -128,6 +130,8 @@ async function createComment(
         eventData: {
           taskTitle: task.title,
           commenterName: user?.name ?? null,
+          actorId: userId,
+          commentId: activity.id,
           commentPreview: content.slice(0, 160),
           projectId: task.projectId,
           workspaceId: task.workspaceId,

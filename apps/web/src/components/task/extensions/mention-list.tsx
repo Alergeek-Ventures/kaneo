@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { AppBadge } from "@/components/common/app-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getInitials } from "@/lib/get-initials";
 
@@ -12,6 +13,7 @@ export type MentionMember = {
   id: string;
   label: string;
   image?: string | null;
+  isApp?: boolean;
 };
 
 export type MentionListRef = {
@@ -87,6 +89,7 @@ const MentionList = forwardRef<MentionListRef, MentionListProps>(
               </AvatarFallback>
             </Avatar>
             <span className="truncate">{item.label}</span>
+            {item.isApp ? <AppBadge /> : null}
           </button>
         ))}
       </div>

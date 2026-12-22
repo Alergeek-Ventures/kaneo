@@ -639,6 +639,9 @@
 						}
 					},
 					"required": ["link"]
+				},
+				"app": {
+					"type": "string"
 				}
 			},
 			"required": [
@@ -653,7 +656,8 @@
 				"people",
 				"error",
 				"modals",
-				"editor"
+				"editor",
+				"app"
 			]
 		},
 		"auth": {
@@ -11765,6 +11769,262 @@
 						"errors",
 						"save"
 					]
+				},
+				"workspaceApps": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"newApp": {
+							"type": "string"
+						},
+						"public": {
+							"type": "string"
+						},
+						"private": {
+							"type": "string"
+						},
+						"publisher": {
+							"type": "string"
+						},
+						"deliveryFailed": {
+							"type": "string"
+						},
+						"installed": {
+							"type": "string"
+						},
+						"installedTitle": {
+							"type": "string"
+						},
+						"installedDescription": {
+							"type": "string"
+						},
+						"availableTitle": {
+							"type": "string"
+						},
+						"availableDescription": {
+							"type": "string"
+						},
+						"emptyTitle": {
+							"type": "string"
+						},
+						"emptyDescription": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"actionError": {
+							"type": "string"
+						},
+						"form": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"createTitle": {
+									"type": "string"
+								},
+								"editTitle": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"about": {
+									"type": "string"
+								},
+								"webhookUrl": {
+									"type": "string"
+								},
+								"webhookHint": {
+									"type": "string"
+								},
+								"public": {
+									"type": "string"
+								},
+								"publicHint": {
+									"type": "string"
+								},
+								"uploadAvatar": {
+									"type": "string"
+								},
+								"removeAvatar": {
+									"type": "string"
+								},
+								"create": {
+									"type": "string"
+								},
+								"save": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"createTitle",
+								"editTitle",
+								"description",
+								"name",
+								"about",
+								"webhookUrl",
+								"webhookHint",
+								"public",
+								"publicHint",
+								"uploadAvatar",
+								"removeAvatar",
+								"create",
+								"save"
+							]
+						},
+						"install": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"confirm": {
+									"type": "string"
+								},
+								"projects": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "description", "confirm", "projects"]
+						},
+						"credentials": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"key": {
+									"type": "string"
+								},
+								"webhookSecret": {
+									"type": "string"
+								},
+								"done": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"description",
+								"key",
+								"webhookSecret",
+								"done"
+							]
+						},
+						"actions": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"edit": {
+									"type": "string"
+								},
+								"rotateKey": {
+									"type": "string"
+								},
+								"rotateSecret": {
+									"type": "string"
+								},
+								"uninstall": {
+									"type": "string"
+								},
+								"delete": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"label",
+								"edit",
+								"rotateKey",
+								"rotateSecret",
+								"uninstall",
+								"delete"
+							]
+						},
+						"confirm": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"rotateKeyTitle": {
+									"type": "string"
+								},
+								"rotateKeyDescription": {
+									"type": "string"
+								},
+								"rotateSecretTitle": {
+									"type": "string"
+								},
+								"rotateSecretDescription": {
+									"type": "string"
+								},
+								"uninstallTitle": {
+									"type": "string"
+								},
+								"uninstallDescription": {
+									"type": "string"
+								},
+								"deleteTitle": {
+									"type": "string"
+								},
+								"deleteDescription": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"rotateKeyTitle",
+								"rotateKeyDescription",
+								"rotateSecretTitle",
+								"rotateSecretDescription",
+								"uninstallTitle",
+								"uninstallDescription",
+								"deleteTitle",
+								"deleteDescription"
+							]
+						}
+					},
+					"required": [
+						"title",
+						"subtitle",
+						"newApp",
+						"public",
+						"private",
+						"publisher",
+						"deliveryFailed",
+						"installed",
+						"installedTitle",
+						"installedDescription",
+						"availableTitle",
+						"availableDescription",
+						"emptyTitle",
+						"emptyDescription",
+						"loadError",
+						"actionError",
+						"form",
+						"install",
+						"credentials",
+						"actions",
+						"confirm"
+					]
 				}
 			},
 			"required": [
@@ -11825,7 +12085,8 @@
 				"adminOverview",
 				"adminRoles",
 				"adminSettings",
-				"adminWebhooks"
+				"adminWebhooks",
+				"workspaceApps"
 			]
 		},
 		"navigation": {

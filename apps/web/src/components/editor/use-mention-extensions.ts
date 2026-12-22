@@ -5,6 +5,7 @@ import { MentionSuggestion } from "@/components/task/extensions/mention-suggesti
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
+import { isAppAccount } from "@/lib/is-app-account";
 
 export function useMentionExtensions(
   projectId: string | undefined,
@@ -34,11 +35,13 @@ export function useMentionExtensions(
           id: member.id,
           label: member.name || member.email,
           image: member.image,
+          isApp: isAppAccount(member.email),
         }))
       : (workspaceUsers?.members ?? []).map((member) => ({
           id: member.userId,
           label: member.user?.name ?? member.user?.email ?? "",
           image: member.user?.image ?? null,
+          isApp: isAppAccount(member.user?.email),
         }));
   }, [workspaceId, projectId, projectMembers, workspaceUsers]);
 
