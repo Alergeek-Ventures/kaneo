@@ -174,7 +174,8 @@
 				"apply": "Zastosuj link",
 				"remove": "Usuń link"
 			}
-		}
+		},
+		"app": "Aplikacja"
 	},
 	"auth": {
 		"signIn": {
@@ -3727,6 +3728,70 @@
 			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
 			"webhookUrl": "Webhook URL",
 			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
+		"workspaceApps": {
+			"title": "Aplikacje",
+			"subtitle": "Daj narzędziom i agentom AI własną tożsamość w tym workspace.",
+			"newApp": "Nowa aplikacja",
+			"public": "Publiczna",
+			"private": "Prywatna",
+			"publisher": "Od: {{name}}",
+			"deliveryFailed": "Ostatnie zdarzenie nie dotarło",
+			"installed": "Zainstalowano {{name}}",
+			"installedTitle": "Zainstalowane",
+			"installedDescription": "Te aplikacje działają tu jako członkowie. Rolę i projekty zmienisz w zakładce Członkowie.",
+			"availableTitle": "Dostępne",
+			"availableDescription": "Zainstaluj aplikację, aby dać jej dostęp do tego workspace.",
+			"emptyTitle": "Brak aplikacji",
+			"emptyDescription": "Utwórz aplikację dla bota lub integracji, która ma działać pod własną nazwą.",
+			"loadError": "Nie udało się wczytać aplikacji. Odśwież stronę, aby spróbować ponownie.",
+			"actionError": "Nie udało się zaktualizować aplikacji",
+			"form": {
+				"createTitle": "Nowa aplikacja",
+				"editTitle": "Edytuj {{name}}",
+				"description": "Aplikacja dostaje własny klucz i podpisuje swoje działania własną nazwą.",
+				"name": "Nazwa",
+				"about": "Opis",
+				"webhookUrl": "Adres webhooka",
+				"webhookHint": "Kaneo wyśle tu podpisane zdarzenie, gdy ktoś oznaczy aplikację, przypisze jej zadanie lub skomentuje jej zadanie. Puste pole wyłącza zdarzenia.",
+				"public": "Publiczna",
+				"publicHint": "Może ją zainstalować każdy workspace w tym Kaneo. Późniejsza zmiana na prywatną nie usuwa istniejących instalacji.",
+				"uploadAvatar": "Prześlij obraz",
+				"removeAvatar": "Usuń obraz",
+				"create": "Utwórz aplikację",
+				"save": "Zapisz"
+			},
+			"install": {
+				"title": "Zainstaluj {{name}}",
+				"description": "Wydawca: {{publisher}}. W wybranych projektach aplikacja może czytać i zmieniać to, na co pozwala rola.",
+				"confirm": "Zainstaluj",
+				"projects": "Wybierz projekty, które widzi aplikacja."
+			},
+			"credentials": {
+				"title": "Skopiuj sekrety aplikacji {{name}}",
+				"description": "Po zamknięciu tego okna nie zobaczysz ich ponownie.",
+				"key": "Klucz API",
+				"webhookSecret": "Sekret do podpisu webhooka",
+				"done": "Zapisane"
+			},
+			"actions": {
+				"label": "Działania dla {{name}}",
+				"edit": "Edytuj",
+				"rotateKey": "Nowy klucz API",
+				"rotateSecret": "Nowy sekret podpisu",
+				"uninstall": "Odinstaluj",
+				"delete": "Usuń aplikację"
+			},
+			"confirm": {
+				"rotateKeyTitle": "Utworzyć nowy klucz dla {{name}}?",
+				"rotateKeyDescription": "Obecny klucz natychmiast przestanie działać we wszystkich workspace'ach.",
+				"rotateSecretTitle": "Utworzyć nowy sekret podpisu dla {{name}}?",
+				"rotateSecretDescription": "Nowe zdarzenia będą od razu podpisywane nowym sekretem.",
+				"uninstallTitle": "Odinstalować {{name}}?",
+				"uninstallDescription": "Aplikacja straci dostęp do tego workspace. Jej komentarze i przypisane zadania zostaną.",
+				"deleteTitle": "Usunąć {{name}}?",
+				"deleteDescription": "Klucz przestanie działać, a aplikacja zniknie ze wszystkich workspace'ów. To, co napisała, zostanie. Tej operacji nie można cofnąć."
+			}
 		}
 	},
 	"tasks": {

@@ -99,6 +99,7 @@ import deleteAccountData from "./user/controllers/delete-account-data";
 import prepareAdminUserRemoval from "./user/controllers/prepare-admin-user-removal";
 import refreshManagedProfile from "./user/controllers/refresh-managed-profile";
 import { getAuthEmailSubjects } from "./utils/auth-email-subjects";
+import { isAppUser } from "./app/is-app-user";
 import { resolveAuthSecret } from "./utils/auth-secret";
 import {
   canSendSignInEmail,
@@ -613,6 +614,14 @@ export const auth = betterAuth({
             console.error("Project member refresh failed:", error);
           });
         },
+        beforeUpdateMemberRole: async ({ member, newRole }) => {
+          if (isOwnerRole(newRole) && (await isAppUser(member.userId))) {
+            throw new APIError("BAD_REQUEST", {
+              code: "APP_CANNOT_OWN_WORKSPACE",
+              message: "An app cannot own a workspace.",
+            });
+          }
+        },
         afterUpdateMemberRole: async ({ member }) => {
           if (isOwnerRole(member.role)) {
             await handleOwnerPromoted(member.organizationId, member.userId);
@@ -778,6 +787,17 @@ export const auth = betterAuth({
             throw new APIError("BAD_REQUEST", {
               code: "YOU_CANNOT_CHANGE_YOUR_OWN_ROLE",
               message: "You cannot change your own role.",
+            });
+          }
+          if (
+            ctx?.path.startsWith("/admin/") &&
+            Object.hasOwn(user, "role") &&
+            typeof ctx.body?.userId === "string" &&
+            (await isAppUser(ctx.body.userId))
+          ) {
+            throw new APIError("BAD_REQUEST", {
+              code: "APP_ACCOUNT",
+              message: "Apps cannot have an instance role.",
             });
           }
           await assertManagedProfileUnchanged(user, ctx);

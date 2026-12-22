@@ -1,6 +1,7 @@
 import { registerTools, type ToolRegistrar } from "@kaneo/mcp/tools";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { z } from "zod";
+import { isAppKey } from "../app/app-key-prefix";
 
 export type McpToolRegistrar = ToolRegistrar;
 
@@ -32,11 +33,13 @@ export function toMcpToolRegistrar(server: ShapeToolServer): McpToolRegistrar {
 }
 
 class ApiClient {
-  readonly usingApiKey = false;
+  readonly usingApiKey: boolean;
   constructor(
     private baseUrl: string,
     private token: string,
-  ) {}
+  ) {
+    this.usingApiKey = isAppKey(token);
+  }
 
   async json<T = unknown>(path: string, init?: RequestInit): Promise<T> {
     const headers = new Headers(init?.headers);

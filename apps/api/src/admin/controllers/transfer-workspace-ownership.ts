@@ -1,5 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { isAppUser } from "../../app/is-app-user";
 import db from "../../database";
 import { workspaceUserTable } from "../../database/schema";
 import { publishEvent } from "../../events";
@@ -24,6 +25,11 @@ async function transferWorkspaceOwnership(
     const target = members.find((candidate) => candidate.userId === userId);
     if (!target) {
       throw new HTTPException(404, { message: "Member not found" });
+    }
+    if (await isAppUser(userId, tx)) {
+      throw new HTTPException(400, {
+        message: "An app cannot own a workspace",
+      });
     }
     const otherOwners = members
       .filter((candidate) => isOwnerRole(candidate.role))

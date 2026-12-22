@@ -7,7 +7,10 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { auth } from "../auth";
 import { apiRouter, createRoute, jsonResponse } from "../openapi";
+import { isAppKey } from "../app/app-key-prefix";
+import { apiKeyRejection } from "../utils/api-key-rejection";
 import { type BanState, isBanActive } from "../utils/user-ban";
+import { verifyApiKey } from "../utils/verify-api-key";
 import {
   beginMcpAuthorization,
   decideMcpAuthorizationRequest,
@@ -50,6 +53,13 @@ async function validateBearerToken(
   const match = authHeader.match(/^Bearer\s+(\S+)$/i);
   if (!match?.[1]) return null;
   const token = match[1];
+  if (isAppKey(token)) {
+    // Each tool's API request consumes the key's allowance, so this does not.
+    const verified = await verifyApiKey(token, { consume: false });
+    if (!verified) return null;
+    if (verified.status !== "valid") throw apiKeyRejection(verified);
+    return { userId: verified.key.userId, token };
+  }
 
   const headers = new Headers();
   headers.set("authorization", `Bearer ${token}`);

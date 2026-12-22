@@ -5,6 +5,7 @@ import { integrationPlugins } from "./plugins";
 import integrationSync from "./integration-sync";
 import activity from "./activity";
 import admin from "./admin";
+import app from "./app";
 import billing from "./billing";
 import calendarFeed from "./calendar-feed";
 import column from "./column";
@@ -40,6 +41,7 @@ export function registerAuthenticatedRoutes(api: OpenAPIHono<ApiEnvironment>) {
   const oauthApi = api.route("/oauth", oauth);
 
   const billingApi = api.route("/billing", billing);
+  const appApi = api.route("/app", app);
   const projectApi = api.route("/project", project);
   const calendarFeedApi = api.route("/calendar-feed", calendarFeed);
   const taskApi = api.route("/task", task);
@@ -112,6 +114,7 @@ export function registerAuthenticatedRoutes(api: OpenAPIHono<ApiEnvironment>) {
   return {
     oauthApi,
     billingApi,
+    appApi,
     projectApi,
     calendarFeedApi,
     taskApi,

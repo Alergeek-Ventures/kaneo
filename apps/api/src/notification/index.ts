@@ -266,6 +266,7 @@ subscribeToEvent<{
       type: "task_created",
       eventData: {
         taskTitle: data.title,
+        actorId: data.currentUserId ?? null,
         projectId: data.projectId,
         workspaceId: project?.workspaceId ?? null,
       },
@@ -361,6 +362,7 @@ subscribeToEvent<{
       type: "task_assignee_changed",
       eventData: {
         taskTitle: data.title,
+        actorId: data.userId ?? null,
         projectId: task?.projectId ?? null,
         workspaceId: project?.workspaceId ?? null,
       },

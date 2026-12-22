@@ -59,6 +59,9 @@ export const userTable = pgTable("user", {
   emailVerificationRequired: boolean("email_verification_required")
     .default(false)
     .notNull(),
+  // The identity an app acts as. It never signs in, and it outlives the app so
+  // that what the app wrote keeps its author.
+  isApp: boolean("is_app").default(false).notNull(),
 });
 
 export const sessionTable = pgTable(
@@ -1542,6 +1545,39 @@ export const apikeyTable = pgTable(
     index("apikey_referenceId_idx").on(table.referenceId),
     index("apikey_userId_idx").on(table.userId),
   ],
+);
+
+// An installation is the app user's workspace membership, so installing and
+// removing an app follow the same access rules as members do.
+export const appTable = pgTable(
+  "app",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    // The workspace that manages the app, not the only one it can work in.
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .unique()
+      .references(() => userTable.id, { onDelete: "cascade" }),
+    description: text("description"),
+    isPublic: boolean("is_public").default(false).notNull(),
+    webhookUrl: text("webhook_url"),
+    webhookSecret: text("webhook_secret"),
+    lastDeliveryAt: timestamp("last_delivery_at", { mode: "date" }),
+    lastDeliveryError: text("last_delivery_error"),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("app_workspaceId_idx").on(table.workspaceId)],
 );
 
 export const deviceCodeTable = pgTable(
