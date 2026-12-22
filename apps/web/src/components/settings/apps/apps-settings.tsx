@@ -21,15 +21,26 @@ import { SettingsSection } from "@/components/settings/settings-section";
 import { Button } from "@/components/ui/button";
 import type { App } from "@/fetchers/app/types";
 import useGetApps from "@/hooks/queries/app/use-get-apps";
+import useGetMyProjectAccess from "@/hooks/queries/workspace-users/use-get-my-project-access";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 
 type OpenDialog = { action: AppAction; appId: string } | { action: "create" };
 
 export function AppsSettings() {
   const { t } = useTranslation();
-  const { workspace, canManageSettings } = useWorkspacePermission();
+  const {
+    workspace,
+    canManageApps,
+    canInstallApps,
+    canManageSettings,
+    canRemoveMembers,
+  } = useWorkspacePermission();
   const workspaceId = workspace?.id ?? "";
-  const canManage = canManageSettings();
+  const { data: myAccess } = useGetMyProjectAccess(
+    workspaceId,
+    canManageApps(),
+  );
+  const canCreate = canManageApps() && myAccess?.projectAccess === "all";
   const { data: apps, isPending, isError } = useGetApps(workspace?.id);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const [credentials, setCredentials] = useState<AppCredentials | null>(null);
@@ -49,7 +60,7 @@ export function AppsSettings() {
     setDialog(key ? { action: "install", appId: app.id } : null);
   };
 
-  const newAppButton = canManage ? (
+  const newAppButton = canCreate ? (
     <Button
       type="button"
       variant="outline"
@@ -69,7 +80,8 @@ export function AppsSettings() {
             <AppRow
               key={app.id}
               app={app}
-              canManage={canManage}
+              canInstall={canInstallApps()}
+              canUninstall={canManageSettings() && canRemoveMembers()}
               onAction={(action) => setDialog({ action, appId: app.id })}
             />
           ))}

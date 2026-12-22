@@ -92,19 +92,24 @@ export async function dispatchNotification(
       error: safeOutboundError(error),
     });
   });
+}
+
+/**
+ * Record something that happened and tell the recipient. Apps trust these as
+ * signed events, so never pass type or eventData from a request here.
+ */
+async function createNotification(
+  data: Parameters<typeof persistNotification>[0],
+) {
+  const notification = await persistNotification(data);
+  if (!notification) return notification;
+  await dispatchNotification(notification);
   void trackEventWork(deliverAppEvent(notification)).catch((error) => {
     console.error("Failed to deliver app event", {
       notificationId: notification.id,
       error: safeOutboundError(error),
     });
   });
-}
-
-async function createNotification(
-  data: Parameters<typeof persistNotification>[0],
-) {
-  const notification = await persistNotification(data);
-  if (notification) await dispatchNotification(notification);
   return notification;
 }
 

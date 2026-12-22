@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import db, { schema } from "../database";
 
 const EVENT_NAMES: Record<string, string> = {
@@ -72,7 +72,13 @@ export async function buildAppEvent(
           content: schema.activityTable.content,
         })
         .from(schema.activityTable)
-        .where(eq(schema.activityTable.id, commentId))
+        .where(
+          and(
+            eq(schema.activityTable.id, commentId),
+            eq(schema.activityTable.taskId, context.task.id),
+            eq(schema.activityTable.type, "comment"),
+          ),
+        )
         .limit(1)
     : [];
 

@@ -9,11 +9,10 @@ import { MAX_AVATAR_BYTES, MAX_AVATAR_REQUEST_BYTES } from "../user/avatar";
 import { uploadAvatarBody } from "../user/schema";
 import { boundedRequestBody } from "../utils/bounded-request-body";
 import { requireUserSession } from "../utils/require-user-session";
-import {
-  hasWorkspacePermission,
-  requireWorkspacePermission,
-} from "../utils/require-workspace-permission";
+import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import { canControlApps } from "./can-control-apps";
+import { requireAppControl } from "./require-app-control";
 import createAppCtrl from "./controllers/create-app";
 import deleteAppCtrl from "./controllers/delete-app";
 import installAppCtrl from "./controllers/install-app";
@@ -41,18 +40,22 @@ import {
   updateAppBody,
 } from "./schema";
 
-const MANAGE = { workspace: ["manage_settings"] };
-
 // A key must not mint another identity: an app could otherwise outlive its own
 // removal by creating a second one.
 const manageApps = [
   requireUserSession,
   workspaceAccess.fromParam("workspaceId"),
-  requireWorkspacePermission(MANAGE),
+  requireAppControl,
+];
+
+const manageInstallation = [
+  requireUserSession,
+  workspaceAccess.fromParam("workspaceId"),
+  requireWorkspacePermission({ workspace: ["manage_settings"] }),
 ];
 
 const forbidden = errorResponse(
-  "Missing workspace:manage_settings, or authenticated with an API key",
+  "Missing workspace:manage_settings or member:update, limited to selected projects, or authenticated with an API key",
 );
 
 const listAppsRoute = createRoute({
@@ -238,8 +241,9 @@ const installAppRoute = createRoute({
   description:
     "Give a public app, or one this workspace manages, access to the workspace with a role and either every project or selected ones.",
   middleware: [
-    ...manageApps,
-    requireWorkspacePermission({ member: ["create"] }),
+    ...manageInstallation,
+    // Installing also picks a role, which takes the same right as changing one.
+    requireWorkspacePermission({ member: ["create", "update"] }),
   ] as const,
   request: {
     params: appParam,
@@ -252,7 +256,7 @@ const installAppRoute = createRoute({
     200: jsonResponse("The installed app", appSchema),
     400: errorResponse("Unknown role, or a project from another workspace"),
     403: errorResponse(
-      "Missing workspace:manage_settings or member:create, granting a project you can't access, or authenticated with an API key",
+      "Missing workspace:manage_settings, member:create, or member:update, granting a project you can't access, or authenticated with an API key",
     ),
     404: errorResponse("App not found, or private to another workspace"),
     409: errorResponse("Already installed"),
@@ -268,7 +272,7 @@ const uninstallAppRoute = createRoute({
   description:
     "Remove the app's access to this workspace. The app itself and its other installations stay.",
   middleware: [
-    ...manageApps,
+    ...manageInstallation,
     requireWorkspacePermission({ member: ["delete"] }),
   ] as const,
   request: { params: appParam },
@@ -284,10 +288,7 @@ const uninstallAppRoute = createRoute({
 const app = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listAppsRoute, async (c) =>
     c.json(
-      await listAppsCtrl(
-        c.get("workspaceId"),
-        await hasWorkspacePermission(c, MANAGE),
-      ),
+      await listAppsCtrl(c.get("workspaceId"), await canControlApps(c)),
       200,
     ),
   )

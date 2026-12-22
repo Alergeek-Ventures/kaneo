@@ -23,12 +23,17 @@ async function addWorkspaceMember(
   await db.transaction(async (tx) => {
     const members = await lockWorkspace(tx, workspaceId);
     const [user] = await tx
-      .select({ id: userTable.id })
+      .select({ id: userTable.id, isApp: userTable.isApp })
       .from(userTable)
       .where(eq(userTable.id, userId))
       .limit(1);
     if (!user) {
       throw new HTTPException(404, { message: "User not found" });
+    }
+    if (user.isApp) {
+      throw new HTTPException(400, {
+        message: "Install apps from the workspace's Apps settings",
+      });
     }
     if (members.some((member) => member.userId === userId)) {
       throw new HTTPException(409, {

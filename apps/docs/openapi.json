@@ -4847,6 +4847,12 @@
           "manageSettings": {
             "type": "boolean"
           },
+          "manageApps": {
+            "type": "boolean"
+          },
+          "installApps": {
+            "type": "boolean"
+          },
           "deleteWorkspace": {
             "type": "boolean"
           },
@@ -4878,6 +4884,8 @@
           "deleteLabels",
           "manageWorkspace",
           "manageSettings",
+          "manageApps",
+          "installApps",
           "deleteWorkspace",
           "inviteUsers",
           "manageTeam",
@@ -10867,7 +10875,7 @@
             }
           },
           "403": {
-            "description": "Missing workspace:manage_settings, or authenticated with an API key",
+            "description": "Missing workspace:manage_settings or member:update, limited to selected projects, or authenticated with an API key",
             "content": {
               "application/json": {
                 "schema": {
@@ -10996,7 +11004,7 @@
             }
           },
           "403": {
-            "description": "Missing workspace:manage_settings, or authenticated with an API key",
+            "description": "Missing workspace:manage_settings or member:update, limited to selected projects, or authenticated with an API key",
             "content": {
               "application/json": {
                 "schema": {
@@ -11077,7 +11085,7 @@
             }
           },
           "403": {
-            "description": "Missing workspace:manage_settings, or authenticated with an API key",
+            "description": "Missing workspace:manage_settings or member:update, limited to selected projects, or authenticated with an API key",
             "content": {
               "application/json": {
                 "schema": {
@@ -11187,7 +11195,7 @@
             }
           },
           "403": {
-            "description": "Missing workspace:manage_settings, or authenticated with an API key",
+            "description": "Missing workspace:manage_settings or member:update, limited to selected projects, or authenticated with an API key",
             "content": {
               "application/json": {
                 "schema": {
@@ -11268,7 +11276,7 @@
             }
           },
           "403": {
-            "description": "Missing workspace:manage_settings, or authenticated with an API key",
+            "description": "Missing workspace:manage_settings or member:update, limited to selected projects, or authenticated with an API key",
             "content": {
               "application/json": {
                 "schema": {
@@ -11341,7 +11349,7 @@
             }
           },
           "403": {
-            "description": "Missing workspace:manage_settings, or authenticated with an API key",
+            "description": "Missing workspace:manage_settings or member:update, limited to selected projects, or authenticated with an API key",
             "content": {
               "application/json": {
                 "schema": {
@@ -11414,7 +11422,7 @@
             }
           },
           "403": {
-            "description": "Missing workspace:manage_settings, or authenticated with an API key",
+            "description": "Missing workspace:manage_settings or member:update, limited to selected projects, or authenticated with an API key",
             "content": {
               "application/json": {
                 "schema": {
@@ -11540,7 +11548,7 @@
             }
           },
           "403": {
-            "description": "Missing workspace:manage_settings or member:create, granting a project you can't access, or authenticated with an API key",
+            "description": "Missing workspace:manage_settings, member:create, or member:update, granting a project you can't access, or authenticated with an API key",
             "content": {
               "application/json": {
                 "schema": {

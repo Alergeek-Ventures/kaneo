@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { validateWebhookUrl } from "../../admin/webhooks/validate-webhook-url";
 import db, { schema } from "../../database";
 import { requireOwnedApp } from "../require-owned-app";
 import { resolveWebhookChange } from "../resolve-webhook-change";
@@ -14,9 +15,17 @@ async function updateApp(
     webhookUrl?: string | null;
   },
 ) {
+  const { management } = await getApp(workspaceId, appId);
+  // The form sends every field. An unchanged URL needs no lookup, so an app
+  // whose host is down can still be renamed or made private.
+  const webhookUrl =
+    input.webhookUrl === management?.webhookUrl
+      ? undefined
+      : input.webhookUrl && (await validateWebhookUrl(input.webhookUrl));
+
   const webhookSecret = await db.transaction(async (tx) => {
     const app = await requireOwnedApp(tx, workspaceId, appId);
-    const webhook = await resolveWebhookChange(input.webhookUrl, app);
+    const webhook = resolveWebhookChange(webhookUrl, app);
     if (input.name !== undefined) {
       await tx
         .update(schema.userTable)

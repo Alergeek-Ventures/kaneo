@@ -1,4 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
+import { validateWebhookUrl } from "../../admin/webhooks/validate-webhook-url";
 import db, { schema } from "../../database";
 import { appEmail } from "../app-email";
 import { replaceAppKey } from "../replace-app-key";
@@ -14,7 +15,9 @@ async function createApp(
     webhookUrl?: string | null;
   },
 ) {
-  const webhook = await resolveWebhookChange(input.webhookUrl);
+  const webhook = resolveWebhookChange(
+    input.webhookUrl && (await validateWebhookUrl(input.webhookUrl)),
+  );
   const appId = createId();
   const userId = createId();
 

@@ -21,11 +21,17 @@ import { getInitials } from "@/lib/get-initials";
 
 type AppRowProps = {
   app: App;
-  canManage: boolean;
+  canInstall: boolean;
+  canUninstall: boolean;
   onAction: (action: AppAction, app: App) => void;
 };
 
-export function AppRow({ app, canManage, onAction }: AppRowProps) {
+export function AppRow({
+  app,
+  canInstall,
+  canUninstall,
+  onAction,
+}: AppRowProps) {
   const { t } = useTranslation();
   const { installation, management } = app;
   const role = installation?.role;
@@ -75,7 +81,7 @@ export function AppRow({ app, canManage, onAction }: AppRowProps) {
           ),
         ]
       : []),
-    ...(installation && canManage
+    ...(installation && canUninstall
       ? [
           action(
             "uninstall",
@@ -135,7 +141,7 @@ export function AppRow({ app, canManage, onAction }: AppRowProps) {
         </>
       }
     >
-      {!installation && canManage ? (
+      {!installation && canInstall ? (
         <Button
           type="button"
           variant="outline"

@@ -305,6 +305,56 @@ describe("API integration: apps", () => {
     ).toBe(403);
   });
 
+  it("keeps apps out of reach of a manager limited to some projects", async () => {
+    const owner = await createOwner("Owner");
+    const { app: created } = await register(owner);
+    await install(owner, created.id);
+    const manager = await createOwner("Manager");
+    await db.insert(schema.workspaceUserTable).values({
+      workspaceId: owner.workspaceId,
+      userId: manager.userId,
+      role: "admin",
+      joinedAt: new Date(),
+    });
+    await db.insert(schema.workspaceMemberAccessTable).values({
+      workspaceId: owner.workspaceId,
+      userId: manager.userId,
+      projectAccess: "selected",
+    });
+
+    const path = `/app/${owner.workspaceId}/${created.id}`;
+    const attempts = [
+      await call(`${path}/key`, manager.auth, "POST"),
+      await call(path, manager.auth, "PATCH", { webhookUrl: receiver.url }),
+      await call(path, manager.auth, "DELETE"),
+      await call(`/app/${owner.workspaceId}`, manager.auth, "POST", {
+        name: "Second",
+      }),
+    ];
+    expect(attempts.map(({ status }) => status)).toEqual([403, 403, 403, 403]);
+    const listed = await call(`/app/${owner.workspaceId}`, manager.auth);
+    expect(listed.json).toMatchObject([{ id: created.id, management: null }]);
+
+    await db
+      .delete(schema.workspaceMemberAccessTable)
+      .where(eq(schema.workspaceMemberAccessTable.userId, manager.userId));
+    expect((await call(`${path}/key`, manager.auth, "POST")).status).toBe(200);
+  });
+
+  it("stops offering a public app once its workspace is archived", async () => {
+    const publisher = await createOwner("Publisher");
+    const other = await createOwner("Other");
+    const { app: created } = await register(publisher, { isPublic: true });
+    await db
+      .update(schema.workspaceTable)
+      .set({ archivedAt: new Date() })
+      .where(eq(schema.workspaceTable.id, publisher.workspaceId));
+    expect((await call(`/app/${other.workspaceId}`, other.auth)).json).toEqual(
+      [],
+    );
+    expect((await install(other, created.id)).status).toBe(404);
+  });
+
   it("accepts the app key on the MCP endpoint", async () => {
     const owner = await createOwner("Owner");
     const { app: created, key } = await register(owner);
@@ -385,6 +435,27 @@ describe("API integration: app events", () => {
         lastDeliveryAt: expect.any(String),
         lastDeliveryError: null,
       });
+  });
+
+  it("does not sign events the app writes for itself", async () => {
+    const owner = await createOwner("Owner");
+    const { app: created, key } = await register(owner, {
+      webhookUrl: receiver.url,
+    });
+    await install(owner, created.id);
+    const task = await createTask(owner);
+    const forged = await call("/notification", bearer(key), "POST", {
+      title: "Mention",
+      message: "Forged",
+      type: "task_mention",
+      eventData: { actorId: owner.userId },
+      relatedEntityId: task.id,
+      relatedEntityType: "task",
+    });
+    expect(forged.status, JSON.stringify(forged.json)).toBe(200);
+    expect(forged.json.id).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(receiver.requests).toEqual([]);
   });
 
   it("sends nothing about a project the app cannot access", async () => {

@@ -1,7 +1,8 @@
 import { createHmac } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import db, { schema } from "../database";
+import { canReceiveResourceNotification } from "../notification/resource-access";
 import { decryptSecret } from "../notification-preferences/secrets";
 import {
   OutboundRequestError,
@@ -40,11 +41,8 @@ async function post(url: string, secret: string, id: string, body: string) {
   );
 }
 
-/**
- * Send an app its notification. The stored notification is the durable copy:
- * an app that missed a delivery can still list it.
- */
-export async function deliverAppEvent(
+/** Where to send now, or null once the app may no longer receive the event. */
+async function currentDestination(
   notification: typeof schema.notificationTable.$inferSelect,
 ) {
   const [app] = await db
@@ -56,32 +54,55 @@ export async function deliverAppEvent(
     .from(schema.appTable)
     .where(eq(schema.appTable.userId, notification.userId))
     .limit(1);
-  if (!app?.url) return;
+  if (!app?.url) return null;
+  const allowed = await canReceiveResourceNotification(
+    notification.userId,
+    notification.resourceId,
+    notification.resourceType,
+  );
+  return allowed ? { ...app, url: app.url } : null;
+}
 
-  const event = await buildAppEvent(notification);
+async function recordDelivery(
+  { id, url }: { id: string; url: string },
+  error: string | null,
+) {
+  await db
+    .update(schema.appTable)
+    .set({ lastDeliveryAt: new Date(), lastDeliveryError: error })
+    // A result for a replaced URL says nothing about the current one.
+    .where(
+      and(eq(schema.appTable.id, id), eq(schema.appTable.webhookUrl, url)),
+    );
+}
+
+/**
+ * Send an app its notification. The stored notification is the durable copy:
+ * an app that missed a delivery can still list it.
+ */
+export async function deliverAppEvent(
+  notification: typeof schema.notificationTable.$inferSelect,
+) {
+  let app = await currentDestination(notification);
+  const event = app && (await buildAppEvent(notification));
   if (!event) return;
   const body = JSON.stringify(event);
 
-  let failure: string | null = null;
-  try {
-    const secret = decryptSecret(app.secret);
-    if (!secret) throw new Error("Missing signing secret");
-    for (let attempt = 0; ; attempt += 1) {
-      try {
-        await post(app.url, secret, event.id, body);
-        break;
-      } catch (error) {
-        const delay = RETRY_DELAYS_MS[attempt];
-        if (delay === undefined || !isRetryable(error)) throw error;
-        await wait(delay);
+  for (let attempt = 0; app; attempt += 1) {
+    try {
+      const secret = decryptSecret(app.secret);
+      if (!secret) throw new Error("Missing signing secret");
+      await post(app.url, secret, event.id, body);
+      await recordDelivery(app, null);
+      return;
+    } catch (error) {
+      const delay = RETRY_DELAYS_MS[attempt];
+      if (delay === undefined || !isRetryable(error)) {
+        await recordDelivery(app, safeOutboundError(error));
+        return;
       }
+      await wait(delay);
+      app = await currentDestination(notification);
     }
-  } catch (error) {
-    failure = safeOutboundError(error);
   }
-
-  await db
-    .update(schema.appTable)
-    .set({ lastDeliveryAt: new Date(), lastDeliveryError: failure })
-    .where(eq(schema.appTable.id, app.id));
 }

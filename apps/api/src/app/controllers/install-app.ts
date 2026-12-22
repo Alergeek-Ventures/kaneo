@@ -1,4 +1,4 @@
-import { and, eq, or } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { isAssignableWorkspaceRole } from "../../admin/is-assignable-workspace-role";
 import { lockWorkspace } from "../../admin/lock-workspace";
@@ -24,17 +24,25 @@ async function installApp(request: {
     const [app] = await tx
       .select({ userId: schema.appTable.userId })
       .from(schema.appTable)
+      .innerJoin(
+        schema.workspaceTable,
+        eq(schema.workspaceTable.id, schema.appTable.workspaceId),
+      )
       .where(
         and(
           eq(schema.appTable.id, appId),
           or(
             eq(schema.appTable.workspaceId, workspaceId),
-            eq(schema.appTable.isPublic, true),
+            // Nobody can manage an app while its workspace is archived.
+            and(
+              eq(schema.appTable.isPublic, true),
+              isNull(schema.workspaceTable.archivedAt),
+            ),
           ),
         ),
       )
       // An app deleted meanwhile must not leave a member behind.
-      .for("share");
+      .for("share", { of: schema.appTable });
     if (!app) throw new HTTPException(404, { message: "App not found" });
     if (members.some((member) => member.userId === app.userId)) {
       throw new HTTPException(409, {

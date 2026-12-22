@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, or } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, or } from "drizzle-orm";
 import db, { schema } from "../../database";
 
 /** Apps this workspace manages, has installed, or can install. */
@@ -43,7 +43,7 @@ async function listApps(
         appId ? eq(appTable.id, appId) : undefined,
         or(
           eq(appTable.workspaceId, workspaceId),
-          eq(appTable.isPublic, true),
+          and(eq(appTable.isPublic, true), isNull(workspaceTable.archivedAt)),
           isNotNull(member.id),
         ),
       ),
