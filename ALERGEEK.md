@@ -20,8 +20,17 @@ carries nothing of ours.
 | --- | --- | --- |
 | `feat(mcp): add get_asset tool` | issue #1945, earlier PR #1835 (closed) | `feat/mcp-get-asset` |
 | `feat: apps with their own identity, key, and signed events` | none yet | `feat/apps` |
+| `feat(web): add Ocena view for rating tasks` | ours only, see below | none |
 
 Drop a patch once an upstream release contains it.
+
+### Ocena view
+
+The `ocena` project layout rates tasks with the `taśma` and `warsztat` workspace
+labels. It is for our process, so its text is Polish and not in `i18n/`. It
+reads suggestions from the `## Ocena` section of a task description
+(`apps/web/src/components/rating/hint.ts`). Upstream `main` has plugins with
+project views; once a release includes them, turn this patch into a plugin.
 
 ### Database migrations in a patch
 
